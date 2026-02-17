@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cart</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <link rel="stylesheet" href="cart.css" />
+  </head>
+  <body>
+    <div class="cart-container">
+      <h2><i class="fas fa-shopping-cart"></i> Your Cart</h2>
+      <div id="cart-items" class="cart-items"></div>
+      <div id="cart-total" class="cart-total">
+        <span>Total: </span>
+        <span id="total-price">₹0</span>
+      </div>
+      <button id="buy-button" class="buy-button">
+        <i class="fas fa-credit-card"></i> Place Order
+      </button>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+        // Display cart items dynamically
+        document.getElementById("cart-items").innerHTML = cart
+          .map(
+            (item, index) => `
+          <div class="cart-item">
+            <div class="cart-item-details">
+              <p class="cart-item-name">${item.name}</p>
+              <p class="cart-item-price">₹${item.price}</p>
+            </div>
+            <i class="fas fa-trash-alt remove-item" data-index="${index}"></i>
+          </div>
+        `
+          )
+          .join("");
+
+        // Update total price
+        document.getElementById("total-price").textContent = `₹${cart.reduce(
+          (sum, item) => sum + item.price,
+          0
+        )}`;
+
+        // Remove item from cart
+        const removeButtons = document.querySelectorAll(".remove-item");
+        removeButtons.forEach((button) => {
+          button.addEventListener("click", () => {
+            const index = button.getAttribute("data-index");
+            cart.splice(index, 1); // Remove item
+            localStorage.setItem("cart", JSON.stringify(cart)); // Update localStorage
+            window.location.reload(); // Reload the page to update the cart
+          });
+        });
+
+        // Checkout button
+        document.getElementById("buy-button").onclick = () => {
+          alert("Purchased successfully!");
+          localStorage.removeItem("cart");
+          window.location.href = "index.html";
+        };
+      });
+    </script>
+
+    <style>
+      /* General Styling */
+      body {
+        font-family: "Poppins", sans-serif;
+        background: green;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        color: #333;
+      }
+
+      .cart-container {
+        width: 90%;
+        max-width: 600px;
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+      }
+
+      .cart-container h2 {
+        font-size: 24px;
+        color: #333;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      /* Cart Items */
+      .cart-items {
+        max-height: 300px;
+        overflow-y: auto;
+        border-bottom: 1px solid #f0f0f0;
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+      }
+
+      .cart-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 15px;
+      }
+
+      .cart-item-details {
+        flex-grow: 1;
+      }
+
+      .cart-item-name {
+        font-size: 16px;
+        font-weight: bold;
+        color: #333;
+        margin: 0;
+      }
+
+      .cart-item-price {
+        font-size: 16px;
+        font-weight: bold;
+        color: #444;
+      }
+
+      .remove-item {
+        color: red;
+        cursor: pointer;
+        font-size: 20px;
+        transition: color 0.3s;
+      }
+
+      /* Cart Total */
+      .cart-total {
+        font-size: 18px;
+        font-weight: bold;
+        text-align: right;
+        color: #222;
+        margin-bottom: 20px;
+      }
+
+      /* Place Order Button */
+      .buy-button {
+        width: 100%;
+        padding: 15px;
+        background: green;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition: background 0.3s, transform 0.2s;
+      }
+    </style>
+  </body>
+</html>
